@@ -1,0 +1,22 @@
+<!-- Merge this intent-filter into android/app/src/main/AndroidManifest.xml inside <activity android:name=".MainActivity"> -->
+<activity
+    android:name=".MainActivity"
+    android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+    android:exported="true"
+    android:launchMode="singleTask"
+    android:screenOrientation="portrait"
+    android:theme="@style/AppTheme.NoActionBarLaunch">
+
+    <!-- Standard launcher icon -->
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+
+    <!-- Registers Vela as a selectable Home Screen Launcher on Android 13 / Infinix XOS 13 -->
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.HOME" />
+        <category android:name="android.intent.category.DEFAULT" />
+    </intent-filter>
+</activity>

@@ -1,0 +1,376 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --launcher-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --launcher-spring: cubic-bezier(0.22, 1.36, 0.36, 1);
+  --aura-intensity: 0.62;
+  --aura-c1: #3d8b74; /* muted emerald */
+  --aura-c2: #3e7e8b; /* muted teal */
+  --aura-c3: #46608c; /* dark slate blue */
+  --aura-c4: #6d5c8a; /* soft violet */
+  --aura-c5: #b0935a; /* warm antique gold */
+  --aura-bg-surface: rgba(16, 19, 25, 0.72);
+  --aura-bg-solid: #11141a;
+}
+
+/* Signature thin multi-color Aura glass card border — subtle natural light reflection */
+.aura-surface {
+  position: relative;
+  background: var(--aura-bg-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 12px 32px -14px rgba(0, 0, 0, 0.65),
+    0 0 22px -10px color-mix(in srgb, var(--aura-c2) calc(var(--aura-intensity) * 45%), transparent),
+    0 0 26px -14px color-mix(in srgb, var(--aura-c5) calc(var(--aura-intensity) * 35%), transparent);
+}
+
+.aura-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--aura-c1) calc(var(--aura-intensity) * 85%), transparent) 0%,
+    color-mix(in srgb, var(--aura-c2) calc(var(--aura-intensity) * 70%), transparent) 26%,
+    color-mix(in srgb, var(--aura-c3) calc(var(--aura-intensity) * 65%), transparent) 52%,
+    color-mix(in srgb, var(--aura-c4) calc(var(--aura-intensity) * 72%), transparent) 78%,
+    color-mix(in srgb, var(--aura-c5) calc(var(--aura-intensity) * 82%), transparent) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aura-surface-light {
+  position: relative;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 8px 24px -12px rgba(15, 23, 42, 0.14),
+    0 0 18px -10px color-mix(in srgb, var(--aura-c2) calc(var(--aura-intensity) * 28%), transparent);
+}
+
+.aura-surface-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--aura-c1) calc(var(--aura-intensity) * 58%), transparent) 0%,
+    color-mix(in srgb, var(--aura-c2) calc(var(--aura-intensity) * 48%), transparent) 30%,
+    color-mix(in srgb, var(--aura-c3) calc(var(--aura-intensity) * 44%), transparent) 58%,
+    color-mix(in srgb, var(--aura-c4) calc(var(--aura-intensity) * 50%), transparent) 80%,
+    color-mix(in srgb, var(--aura-c5) calc(var(--aura-intensity) * 60%), transparent) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aura-border-subtle {
+  position: relative;
+}
+
+.aura-border-subtle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--aura-c1) calc(var(--aura-intensity) * 70%), transparent) 0%,
+    color-mix(in srgb, var(--aura-c2) calc(var(--aura-intensity) * 55%), transparent) 28%,
+    color-mix(in srgb, var(--aura-c3) calc(var(--aura-intensity) * 45%), transparent) 54%,
+    color-mix(in srgb, var(--aura-c4) calc(var(--aura-intensity) * 55%), transparent) 78%,
+    color-mix(in srgb, var(--aura-c5) calc(var(--aura-intensity) * 68%), transparent) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-top-pad {
+  padding-top: max(env(safe-area-inset-top, 0px), 10px);
+}
+
+.safe-bottom-pad {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+}
+
+.gpu-120hz {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.oled-surface {
+  --aura-bg-surface: rgba(4, 5, 7, 0.92);
+  --aura-bg-solid: #000000;
+  background-color: #000000 !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth icon pack swap animation */
+@keyframes iconPopIn {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-icon-pop {
+  animation: iconPopIn calc(320ms * var(--anim-scale, 1)) var(--launcher-spring) both;
+}
+
+/* Drawer animations */
+@keyframes drawerSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerFadeZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes drawerReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-drawer-slide {
+  animation: drawerSlideUp calc(280ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+.animate-drawer-fade {
+  animation: drawerFadeZoom calc(240ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+.animate-drawer-reveal {
+  animation: drawerReveal calc(280ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+/* Mini-app launch animations */
+@keyframes appLaunchZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+    border-radius: 36px;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    border-radius: 0px;
+  }
+}
+
+@keyframes appLaunchRise {
+  0% {
+    opacity: 0;
+    transform: translateY(64px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes appLaunchFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-18deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-app-zoom {
+  animation: appLaunchZoom calc(260ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+.animate-app-rise {
+  animation: appLaunchRise calc(260ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+.animate-app-flip {
+  animation: appLaunchFlip calc(300ms * var(--anim-scale, 1)) var(--launcher-ease) both;
+}
+
+/* Folder open animation */
+@keyframes folderExpand {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-folder-expand {
+  animation: folderExpand calc(240ms * var(--anim-scale, 1)) var(--launcher-spring) both;
+}
+
+/* Bottom sheet */
+@keyframes sheetSlideUp {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 280ms var(--launcher-ease) both;
+}
+
+/* Subtle custom scrollbars */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom range inputs */
+input[type="range"].launcher-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.28);
+  outline: none;
+}
+input[type="range"].launcher-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #3e7e8b;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+  transition: transform 120ms var(--launcher-ease);
+}
+input[type="range"].launcher-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+.dark input[type="range"].launcher-range::-webkit-slider-thumb {
+  border-color: #090b0e;
+}
+input[type="range"].launcher-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #3e7e8b;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-icon-pop,
+  .animate-drawer-slide,
+  .animate-drawer-fade,
+  .animate-drawer-reveal,
+  .animate-app-zoom,
+  .animate-app-rise,
+  .animate-app-flip,
+  .animate-folder-expand,
+  .animate-sheet-up {
+    animation: none !important;
+  }
+}
+
+.reduced-motion * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

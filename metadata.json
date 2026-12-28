@@ -1,0 +1,6 @@
+{
+  "name": "Vela Launcher",
+  "description": "A deeply customizable home screen launcher studio featuring six icon packs, shape masking, interactive widgets, folders, smooth transition animations, and custom icon pack import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,160 @@
+name: Build Android APK (Infinix GT 10 Pro)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Vela Launcher Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies & build dist/
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm run build
+
+      - name: Install Capacitor 6 Android tooling
+        run: |
+          npm install --no-save --no-audit --no-fund --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+      - name: Write Capacitor JSON config (avoids TS 7 loader mismatch)
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.vela.launcher.aura",
+            "appName": "Vela Launcher",
+            "webDir": "dist",
+            "backgroundColor": "#050608",
+            "android": {
+              "allowMixedContent": false,
+              "backgroundColor": "#050608",
+              "overScrollMode": "never"
+            },
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          # Temporarily move TS config aside so Capacitor CLI reads capacitor.config.json
+          if [ -f "capacitor.config.ts" ]; then
+            mv capacitor.config.ts capacitor.config.ts.bak
+          fi
+
+      - name: Initialize & sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Register Home Launcher intent-filter & portrait lock in AndroidManifest.xml
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+
+          app = root.find("application")
+          for activity in app.findall("activity"):
+              name = activity.attrib.get(f"{ns}name", "")
+              if name.endswith("MainActivity"):
+                  activity.set(f"{ns}exported", "true")
+                  activity.set(f"{ns}launchMode", "singleTask")
+                  activity.set(f"{ns}screenOrientation", "portrait")
+
+                  has_home = False
+                  for intent in activity.findall("intent-filter"):
+                      cats = [c.attrib.get(f"{ns}name") for c in intent.findall("category")]
+                      if "android.intent.category.HOME" in cats:
+                          has_home = True
+                          break
+
+                  if not has_home:
+                      home_filter = ET.SubElement(activity, "intent-filter")
+                      action = ET.SubElement(home_filter, "action")
+                      action.set(f"{ns}name", "android.intent.action.MAIN")
+                      cat_home = ET.SubElement(home_filter, "category")
+                      cat_home.set(f"{ns}name", "android.intent.category.HOME")
+                      cat_default = ET.SubElement(home_filter, "category")
+                      cat_default.set(f"{ns}name", "android.intent.category.DEFAULT")
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          print("Patched AndroidManifest.xml with CATEGORY_HOME + CATEGORY_DEFAULT")
+          PY
+
+      - name: Copy app launcher icons into Android mipmaps (if ImageMagick available)
+        run: |
+          if command -v convert >/dev/null 2>&1 && [ -f "public/pwa-512x512.png" ]; then
+            declare -A SIZES=( ["mdpi"]=48 ["hdpi"]=72 ["xhdpi"]=96 ["xxhdpi"]=144 ["xxxhdpi"]=192 )
+            declare -A FG_SIZES=( ["mdpi"]=108 ["hdpi"]=162 ["xhdpi"]=216 ["xxhdpi"]=324 ["xxxhdpi"]=432 )
+            for density in "${!SIZES[@]}"; do
+              dir="android/app/src/main/res/mipmap-${density}"
+              mkdir -p "$dir"
+              convert public/pwa-512x512.png -resize "${SIZES[$density]}x${SIZES[$density]}" "$dir/ic_launcher.png" || true
+              convert public/pwa-512x512.png -resize "${SIZES[$density]}x${SIZES[$density]}" "$dir/ic_launcher_round.png" || true
+              if [ -f "public/pwa-maskable-512x512.png" ]; then
+                convert public/pwa-maskable-512x512.png -resize "${FG_SIZES[$density]}x${FG_SIZES[$density]}" "$dir/ic_launcher_foreground.png" || true
+              fi
+            done
+          fi
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK for easy identification
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/VelaLauncher-InfinixGT10Pro-debug.apk
+          ls -lh artifacts/VelaLauncher-InfinixGT10Pro-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelaLauncher-InfinixGT10Pro-APK
+          path: artifacts/VelaLauncher-InfinixGT10Pro-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Write build summary
+        run: |
+          {
+            echo "### Vela Launcher APK built successfully"
+            echo ""
+            echo "1. Scroll down to **Artifacts** on this workflow run page."
+            echo "2. Download **VelaLauncher-InfinixGT10Pro-APK** (unzip to get \`VelaLauncher-InfinixGT10Pro-debug.apk\`)."
+            echo "3. Transfer/install on your **Infinix GT 10 Pro (XOS 13)**."
+            echo "4. Open **Settings → App management → Default apps → Home app** and select **Vela Launcher**."
+          } >> "$GITHUB_STEP_SUMMARY"
